@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="uk"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Чим я захоплююсь — Мистецтво та рисування</title>
+  <meta name="description" content="Моє захоплення мистецтвом та рисуванням. Творчість, натхнення та краса у кожному штриху.">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Grotesk:wght@300;400;500&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f7f5f2;
+      --fg: #2a2420;
+      --primary: #a0603a;
+      --muted: #8a7e76;
+      --border: #e0d8d0;
+      --secondary: #ece6df;
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+    }
+
+    .counter {
+      position: fixed;
+      top: 2rem;
+      left: 2rem;
+      z-index: 30;
+      font-family: var(--font-body);
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    .dots {
+      position: fixed;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 0.5s ease;
+      padding: 0;
+    }
+    .dot.active {
+      background: var(--primary);
+      transform: scale(1.5);
+    }
+    .dot:hover:not(.active) {
+      background: var(--muted);
+    }
+
+    .arrows {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      gap: 1rem;
+    }
+    .arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+      color: var(--fg);
+    }
+    .arrow-btn:hover:not(:disabled) {
+      background: var(--secondary);
+    }
+    .arrow-btn:disabled {
+      opacity: 0.2;
+      cursor: default;
+    }
+    .arrow-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .slide-container {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .slide-inner {
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .slide-subtitle {
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      font-family: var(--font-body);
+    }
+    .slide-title {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 300;
+      color: var(--fg);
+      margin-bottom: 1.5rem;
+      line-height: 1;
+      font-family: var(--font-display);
+    }
+    .slide-divider {
+      width: 4rem;
+      height: 1px;
+      background: var(--primary);
+      margin-bottom: 1.5rem;
+    }
+    .slide-text {
+      max-height: 50vh;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+    .slide-text p {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: var(--muted);
+      font-weight: 300;
+      font-family: var(--font-body);
+      margin-bottom: 1rem;
+    }
+    .slide-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .slide-image-wrap {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+    }
+    .slide-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .slide-image-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .slide-text-anim {
+      animation: fadeSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide-img-anim {
+      animation: fadeScaleIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeScaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .slide-text::-webkit-scrollbar { width: 3px; }
+    .slide-text::-webkit-scrollbar-track { background: transparent; }
+    .slide-text::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 768px) {
+      .slide-inner {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding: 0 2rem;
+      }
+      .slide-image-wrap {
+        aspect-ratio: 16/10;
+        max-height: 30vh;
+      }
+      .slide-text { max-height: 30vh; }
+      .dots { right: 1rem; }
+      .counter { top: 1rem; left: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="counter" id="counter">01 / 03</div>
+
+  <div class="dots" id="dots"><button class="dot active" aria-label="Слайд 1"></button><button class="dot" aria-label="Слайд 2"></button><button class="dot" aria-label="Слайд 3"></button></div>
+
+    <div class="arrows">
+    <button class="arrow-btn" id="btnUp" disabled="">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    </button>
+    <button class="arrow-btn" id="btnDown">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
+  </div>
+
+  <div class="slide-container">
+    <div class="slide-inner">
+      <div id="textBlock" class="slide-text-anim"><p class="slide-subtitle">Вступ</p><h1 class="slide-title">Мистецтво</h1><div class="slide-divider"></div><div class="slide-text"><p>Мистецтво — це одна з найдавніших форм людського самовираження. Для мене це не просто красиві картини чи мелодії — це спосіб осмислити світ навколо, зрозуміти себе та інших. Мистецтво здатне зупинити час, змусити відчути те, що словами передати неможливо.</p><p>Мене завжди приваблювала ця здатність мистецтва — говорити без слів. Коли я вперше взяв олівець і спробував намалювати щось своє, я зрозумів: творчість — це не талант обраних, а потреба кожного. Це як дихання — природно й необхідно.</p><p>Існує безліч видів мистецтва: музика, живопис, скульптура, література, театр, кіно, фотографія. Кожен із них — це окремий всесвіт зі своїми правилами та можливостями. Музика торкається душі через звук, живопис — через колір і форму, література — через слово. І кожен з цих видів по-своєму прекрасний.</p></div></div>
+      <div id="imageBlock" class="slide-image-wrap slide-img-anim"><img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800&amp;q=80" alt="Абстрактна акварель у теплих тонах"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = [
+      {
+        subtitle: "Вступ",
+        title: "Мистецтво",
+        paragraphs: [
+          "Мистецтво — це одна з найдавніших форм людського самовираження. Для мене це не просто красиві картини чи мелодії — це спосіб осмислити світ навколо, зрозуміти себе та інших. Мистецтво здатне зупинити час, змусити відчути те, що словами передати неможливо.",
+          "Мене завжди приваблювала ця здатність мистецтва — говорити без слів. Коли я вперше взяв олівець і спробував намалювати щось своє, я зрозумів: творчість — це не талант обраних, а потреба кожного. Це як дихання — природно й необхідно.",
+          "Існує безліч видів мистецтва: музика, живопис, скульптура, література, театр, кіно, фотографія. Кожен із них — це окремий всесвіт зі своїми правилами та можливостями. Музика торкається душі через звук, живопис — через колір і форму, література — через слово. І кожен з цих видів по-своєму прекрасний."
+        ],
+        image: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800&q=80",
+        imageAlt: "Абстрактна акварель у теплих тонах"
+      },
+      {
+        subtitle: "Глибше",
+        title: "Види мистецтва",
+        paragraphs: [
+          "Живопис — мабуть, найбільш візуальний вид мистецтва. Від наскельних малюнків до цифрового арту — люди завжди прагнули зображувати те, що бачать і відчувають. Олійні фарби, акварель, графіка — кожна техніка має свій характер. Імпресіоністи навчили нас бачити світло, а абстракціоністи — відчувати емоції через чисту форму.",
+          "Музика — це мистецтво, яке існує в часі. Вона може змінити настрій за лічені секунди, викликати сльози або надихнути на подвиги. Від класичних симфоній до сучасного джазу — музика об'єднує людей незалежно від мови та культури.",
+          "Скульптура та архітектура працюють із простором. Вони створюють середовище, в якому ми живемо та відчуваємо. Література та поезія — це мистецтво слова, яке будує цілі світи в нашій уяві. Кіно та театр поєднують усі ці форми, створюючи синтетичне мистецтво, де звук, образ і слово зливаються воєдино."
+        ],
+        image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
+        imageAlt: "Руки художника з вугільним олівцем"
+      },
+      {
+        subtitle: "Особисте",
+        title: "Моя позиція",
+        paragraphs: [
+          "Серед усіх видів мистецтва я обрав саме рисування. Чому? Тому що воно дає мені те, чого не може дати ніщо інше — повну свободу та спокій. Коли я малюю, весь світ навколо зникає. Залишаюсь лише я, аркуш паперу та нескінченні можливості.",
+          "Рисування — це моє хобі, яке допомагає мені розслабитися після важкого дня, впорядкувати думки та просто насолодитися процесом. Це як медитація — ти зосереджуєшся на кожному штриху, і тривоги відступають. Немає правильного чи неправильного — є лише твоє бачення.",
+          "Я вірю, що мистецтво робить нас кращими. Воно розвиває емпатію, вчить бачити красу в повсякденному та цінувати момент. Рисування стало частиною мого життя, і я вдячний за кожну хвилину, проведену з олівцем у руці. Це не просто захоплення — це спосіб жити повніше."
+        ],
+        image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
+        imageAlt: "Художні приладдя"
+      }
+    ];
+
+    let current = 0;
+    let animating = false;
+    const total = slides.length;
+
+    const counter = document.getElementById('counter');
+    const dots = document.getElementById('dots');
+    const textBlock = document.getElementById('textBlock');
+    const imageBlock = document.getElementById('imageBlock');
+    const btnUp = document.getElementById('btnUp');
+    const btnDown = document.getElementById('btnDown');
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      dot.addEventListener('click', () => goTo(i));
+      dots.appendChild(dot);
+    });
+
+    function render() {
+      const s = slides[current];
+      counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+      document.querySelectorAll('.dot').forEach((d, i) => {
+        d.classList.toggle('active', i === current);
+      });
+
+      btnUp.disabled = current === 0;
+      btnDown.disabled = current === total - 1;
+      textBlock.className = 'slide-text-anim';
+      textBlock.innerHTML =
+        '<p class="slide-subtitle">' + s.subtitle + '</p>' +
+        '<h1 class="slide-title">' + s.title + '</h1>' +
+        '<div class="slide-divider"></div>' +
+        '<div class="slide-text">' +
+          s.paragraphs.map(p => '<p>' + p + '</p>').join('') +
+        '</div>';
+      imageBlock.className = 'slide-image-wrap slide-img-anim';
+      imageBlock.innerHTML = '<img src="' + s.image + '" alt="' + s.imageAlt + '" />';
+
+      void textBlock.offsetWidth;
+      void imageBlock.offsetWidth;
+    }
+
+    function goTo(index) {
+      if (animating || index < 0 || index >= total || index === current) return;
+      animating = true;
+      current = index;
+      render();
+      setTimeout(() => { animating = false; }, 800);
+    }
+    window.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY > 30) goTo(current + 1);
+      else if (e.deltaY < -30) goTo(current - 1);
+    }, { passive: false });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); goTo(current - 1); }
+    });
+    let touchY = 0;
+    window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; });
+    window.addEventListener('touchend', (e) => {
+      const diff = touchY - e.changedTouches[0].clientY;
+      if (diff > 50) goTo(current + 1);
+      else if (diff < -50) goTo(current - 1);
+    });
+    btnUp.addEventListener('click', () => goTo(current - 1));
+    btnDown.addEventListener('click', () => goTo(current + 1));
+    render();
+    document.getElementById('downloadBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      var html = document.documentElement.outerHTML;
+      var blob = new Blob(['<!DOCTYPE html>\n' + html], { type: 'text/html' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'presentation.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+
+</body></html>
